@@ -8,4 +8,5 @@ export interface Participant {
   connectionState: ConnectionState;
   mediaState: "pending" | "publishing" | "error";
 }
-export interface MySession { sessionId: string; roomId: string; joinedAt: number; }
+/** `key` is this browser's private proof of ownership; never shown or sent to other users. */
+export interface MySession { sessionId: string; key: string; roomId: string; joinedAt: number; }

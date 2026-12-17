@@ -4,6 +4,10 @@ import { config } from "../config.js";
 import type { SessionStore } from "../redis/store.js";
 import type { PublicParticipant, Session } from "../types.js";
 import type { JoinInput } from "./validation.js";
+import { safeEqual, sha256 } from "./secrets.js";
+
+/** A real join publishes its camera within a few seconds; sessions still pending after this are removed. */
+export const PENDING_TIMEOUT_MS = 30_000;
 
 export const toPublic = (s: Session): PublicParticipant => ({
   sessionId: s.sessionId, displayName: s.displayName, title: s.title, description: s.description,
@@ -11,6 +15,7 @@ export const toPublic = (s: Session): PublicParticipant => ({
 });
 
 export class RoomFullError extends Error {}
+export class TooManySessionsError extends Error {}
 
 /**
  * Owns session lifecycle: create, heartbeat, reconnect grace, stale cleanup.
@@ -37,22 +42,37 @@ export class SessionService extends EventEmitter {
     this.graceTimers.clear();
   }
 
-  async create(input: JoinInput, roomId = config.roomId): Promise<Session> {
+  /**
+   * Returns the session plus its private key. The key is shown to the creator once and only its hash is stored;
+   * every action on the session (media token, socket join, leave) must present it, because sessionIds are public.
+   */
+  async create(input: JoinInput, ipKey = "", roomId = config.roomId): Promise<{ session: Session; key: string }> {
     const active = await this.store.list(roomId);
     if (active.length >= config.roomCapacity) throw new RoomFullError("Library is full right now");
+    if (ipKey && active.filter((s) => s.ipKey === ipKey).length >= config.maxSessionsPerIp) {
+      throw new TooManySessionsError("Too many people are already studying from your network. Try again later.");
+    }
     const t = this.now();
+    const key = nanoid(32);
     const s: Session = {
       sessionId: nanoid(21), roomId, displayName: input.name, title: input.title,
       description: input.description, joinedAt: t, lastHeartbeat: t,
-      connectionState: "connected", mediaState: "pending",
+      connectionState: "connected", mediaState: "pending", keyHash: sha256(key), ipKey,
     };
     await this.store.put(s);
     // Not public until media is confirmed (see setMediaState). A session that never confirms is
-    // removed by the sweeper once its heartbeat goes stale.
-    return s;
+    // removed by the sweeper after PENDING_TIMEOUT_MS.
+    return { session: s, key };
   }
 
   get(id: string) { return this.store.get(id); }
+
+  /** The session, only if `key` is its private key. */
+  async verify(id: unknown, key: unknown): Promise<Session | null> {
+    if (typeof id !== "string" || typeof key !== "string" || !key) return null;
+    const s = await this.store.get(id);
+    return s && s.keyHash && safeEqual(sha256(key), s.keyHash) ? s : null;
+  }
 
   /** Public participants: only sessions whose media has been confirmed, oldest (longest studying) first. */
   async list(roomId = config.roomId) {
@@ -106,6 +126,7 @@ export class SessionService extends EventEmitter {
     const warnAfter = Math.min(15_000, (config.graceSeconds * 1000) / 2);
     for (const s of await this.store.list(roomId)) {
       if (s.lastHeartbeat < cutoff) await this.end(s.sessionId, "stale");
+      else if (s.mediaState === "pending" && s.joinedAt < t - PENDING_TIMEOUT_MS) await this.end(s.sessionId, "never-published");
       else if (s.connectionState === "connected" && s.lastHeartbeat < t - warnAfter) {
         const u = await this.store.patch(s.sessionId, { connectionState: "reconnecting" });
         if (u && u.mediaState !== "pending") this.emit("updated", toPublic(u));

@@ -56,7 +56,7 @@ export function useRoom() {
       try {
         const mine = meRef.current;
         if (mine) {
-          const r = await emitAck<{ ok: boolean; error?: string } & RoomSnapshot>(socket, "join", { sessionId: mine.sessionId });
+          const r = await emitAck<{ ok: boolean; error?: string } & RoomSnapshot>(socket, "join", { sessionId: mine.sessionId, key: mine.key });
           if (!r.ok) { setNotice("Your session expired while you were offline. You can join again."); await teardown(); return; }
           applySnapshot(r);
           if (streamRef.current?.getVideoTracks().some((t) => t.readyState === "live")) socket.emit("media:state", { state: "publishing" });
@@ -83,7 +83,7 @@ export function useRoom() {
 
   // Leave when the tab closes so the user disappears promptly (heartbeat timeout is the fallback).
   useEffect(() => {
-    const h = () => { if (meRef.current) api.leaveBeacon(meRef.current.sessionId); };
+    const h = () => { if (meRef.current) api.leaveBeacon(meRef.current); };
     window.addEventListener("pagehide", h);
     return () => window.removeEventListener("pagehide", h);
   }, []);
@@ -98,13 +98,14 @@ export function useRoom() {
       stream = await getCameraStream();
       // 2. Server confirms session (timer starts at server joinedAt).
       setPhase("connecting");
-      const s = await api.createSession({ name: form.name.trim(), title: form.title.trim(), description: form.description.trim() });
+      const { sessionId, key, roomId, joinedAt } = await api.createSession({ name: form.name.trim(), title: form.title.trim(), description: form.description.trim() });
+      const s: MySession = { sessionId, key, roomId, joinedAt };
       meRef.current = s;
       streamRef.current = stream;
       // 3. Short-lived media token -> 4. publish camera to the SFU.
       let mc: MediaConnection | null = null;
       try {
-        const t = await api.mediaToken(s.sessionId);
+        const t = await api.mediaToken(s);
         setMockMedia(t.mock);
         if (!t.mock && t.token && t.livekitUrl) {
           const { MediaConnection: MC } = await import("../services/media"); // lazy: keeps LiveKit off the critical path
@@ -120,7 +121,7 @@ export function useRoom() {
         throw new ApiError(`Couldn't connect to the video server${detail ? ` (${detail})` : ""}. Check LIVEKIT_URL / keys and try again.`, 503);
       }
       // 5. Socket join -> presence broadcast.
-      const r = await emitAck<{ ok: boolean; error?: string } & RoomSnapshot>(socket, "join", { sessionId: s.sessionId });
+      const r = await emitAck<{ ok: boolean; error?: string } & RoomSnapshot>(socket, "join", { sessionId: s.sessionId, key: s.key });
       if (!r.ok) throw new ApiError(r.error ?? "Could not join", 400);
       applySnapshot(r);
       socket.emit("media:state", { state: "publishing" });
@@ -135,8 +136,8 @@ export function useRoom() {
       return null;
     } catch (e) {
       stream?.getTracks().forEach((t) => t.stop());
-      const id = meRef.current?.sessionId;
-      if (id) void api.leave(id).catch(() => {});
+      const mine = meRef.current;
+      if (mine) void api.leave(mine).catch(() => {});
       meRef.current = null; streamRef.current = null;
       await connRef.current?.disconnect(); connRef.current = null; setConn(null);
       setPhase("idle");
@@ -147,9 +148,9 @@ export function useRoom() {
   }, [applySnapshot]);
 
   const leave = useCallback(async () => {
-    const id = meRef.current?.sessionId;
+    const mine = meRef.current;
     socketRef.current?.emit("leave");
-    if (id) await api.leave(id).catch(() => {});
+    if (mine) await api.leave(mine).catch(() => {});
     await teardown();
     // Refresh public view
     socketRef.current?.emit("spectate", (s: RoomSnapshot) => applySnapshot(s));

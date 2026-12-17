@@ -38,6 +38,12 @@ export const config = {
   joinRateLimitPerMin: num(process.env.JOIN_RATE_LIMIT_PER_MIN, 30),
   /** Reverse proxies in front of the API: 1 = Nginx only, 2 = Caddy (https profile) then Nginx. A wrong value makes every visitor share one rate limit. */
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
+  /** Active sessions allowed per visitor IP. 30 matches the join limit so a class on one shared Wi-Fi IP still fits. */
+  maxSessionsPerIp: num(process.env.MAX_SESSIONS_PER_IP, 30),
+  /** Open Socket.IO connections allowed per visitor IP (each browser tab uses one). */
+  maxSocketsPerIp: num(process.env.MAX_SOCKETS_PER_IP, 60),
+  /** Optional Discord/Slack-compatible webhook that is called when someone is reported. */
+  reportWebhookUrl: process.env.REPORT_WEBHOOK_URL ?? "",
   mongoUri: process.env.MONGODB_URI ?? "",
 };
 

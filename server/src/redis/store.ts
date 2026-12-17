@@ -43,6 +43,7 @@ export class RedisStore implements SessionStore {
       description: h.description, joinedAt: Number(h.joinedAt), lastHeartbeat: Number(h.lastHeartbeat),
       connectionState: h.connectionState as Session["connectionState"],
       mediaState: h.mediaState as Session["mediaState"],
+      keyHash: h.keyHash ?? "", ipKey: h.ipKey ?? "",
     };
   }
   async put(s: Session) {
