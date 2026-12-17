@@ -19,6 +19,7 @@
     "ioredis": "^6.0.0",
     "livekit-server-sdk": "^2.19.2",
     "nanoid": "^6.0.2",
+    "proxy-addr": "^2.0.8",
     "socket.io": "^4.8.4",
     "zod": "^4.6.7"
   },
@@ -26,6 +27,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.6",
+    "@types/proxy-addr": "^2.0.3",
     "@types/supertest": "^7.2.1",
     "socket.io-client": "^4.8.4",
     "supertest": "^7.3.1",

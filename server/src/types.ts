@@ -10,6 +10,10 @@ export interface Session {
   lastHeartbeat: number;
   connectionState: ConnectionState;
   mediaState: "pending" | "publishing" | "error";
+  /** sha256 of the private session key; only the owner's browser holds the key itself. */
+  keyHash: string;
+  /** Salted hash of the visitor's IP, used only to cap sessions per visitor. Never exposed. */
+  ipKey: string;
 }
 
 /** Public view of a session (no secrets, no heartbeat internals). */

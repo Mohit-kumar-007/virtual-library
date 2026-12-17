@@ -21,17 +21,17 @@ async function addCrowd(n) {
     };
     const r = await fetch(`${API}/api/sessions`, { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": `10.9.${i >> 8}.${i & 255}` }, body: JSON.stringify(body) });
     if (r.status !== 201) throw new Error(`could not add student ${i + 1}: HTTP ${r.status}`);
-    const { sessionId } = await r.json();
+    const { sessionId, key } = await r.json();
     const s = io(API, { path: "/socket.io", transports: ["websocket"], forceNew: true });
     await new Promise((res, rej) => { s.once("connect", res); s.once("connect_error", rej); });
-    await new Promise((res) => s.emit("join", { sessionId }, res));
+    await new Promise((res) => s.emit("join", { sessionId, key }, res));
     s.emit("media:state", { state: "publishing" });
-    crowd.push({ id: sessionId, s, hb: setInterval(() => s.emit("heartbeat"), 5000) });
+    crowd.push({ id: sessionId, key, s, hb: setInterval(() => s.emit("heartbeat"), 5000) });
   }
   await sleep(600);
 }
 async function dismissCrowd() {
-  for (const c of crowd) { clearInterval(c.hb); c.s.close(); await fetch(`${API}/api/sessions/${c.id}/leave`, { method: "POST" }).catch(() => {}); }
+  for (const c of crowd) { clearInterval(c.hb); c.s.close(); await fetch(`${API}/api/sessions/${c.id}/leave`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: c.key }) }).catch(() => {}); }
   crowd.length = 0;
 }
 

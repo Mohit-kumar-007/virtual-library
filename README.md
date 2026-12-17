@@ -32,6 +32,8 @@ Open http://localhost:5173 (localhost counts as a secure context, so the camera 
 | `ALLOW_MOCK_MEDIA` | – | Set `false` in production |
 | `ADMIN_TOKEN` | optional | Enables `DELETE /api/admin/sessions/:id` with `Authorization: Bearer <token>` to remove a participant |
 | `ROOM_CAPACITY` (100), `GRACE_SECONDS` (45), `JOIN_RATE_LIMIT_PER_MIN` (30 per visitor IP) | – | Tunables |
+| `MAX_SESSIONS_PER_IP` (30), `MAX_SOCKETS_PER_IP` (60) | – | Per-visitor caps so one machine can't fill the room or flood connections. Lower them if your users aren't behind one shared school/office IP |
+| `REPORT_WEBHOOK_URL` | optional | Discord/Slack incoming webhook; posts a message (with the admin remove command) when someone is reported |
 | `TRUST_PROXY` (1) | – | How many reverse proxies sit in front of the API: `1` = Nginx only, `2` = Caddy `https` profile then Nginx. Wrong value = every visitor shares one join limit |
 
 Client: `VITE_API_URL` only if the frontend is hosted on a different origin than the API (e.g. Vercel). Leave empty when Nginx serves both.
@@ -59,6 +61,8 @@ Useful: `docker compose logs -f api`, `docker compose ps`, `docker compose down`
 
 ## Deploy (EC2 + Docker + LiveKit Cloud)
 
+Full step-by-step guide: [docs/DEPLOY_AWS_EC2.md](docs/DEPLOY_AWS_EC2.md). Short version:
+
 1. **LiveKit Cloud:** create a project, copy URL / API key / secret.
 2. **EC2:** Ubuntu 22.04+, security group open for ports 22, 80, 443. Install Docker (`curl -fsSL https://get.docker.com | sh`).
 3. Point your domain's DNS **A record** to the EC2 public IP.
@@ -76,5 +80,7 @@ Frontend on Vercel/Cloudflare instead: deploy `client/` with build `npm run buil
 * **Server-authoritative timers:** `joinedAt` is set by the server; clients compute `now + serverOffset − joinedAt` every second.
 * **Presence:** a participant is public only after their camera is published and the socket joined. Heartbeat every 5 s; socket drop → `reconnecting` + grace timer (45 s); overdue heartbeats are swept; expiry removes the session and broadcasts `participant:left`.
 * **Privacy:** camera requested only after JOIN submit; mic is never requested and LiveKit tokens can't publish audio; nothing recorded; tokens are short-lived (10 min) and camera-publish-only.
+* **Session ownership:** `POST /api/sessions` returns a private `key` alongside the public `sessionId`. Only its hash is stored. The media token, socket `join` and `leave` all require the key, so knowing someone's (public) sessionId isn't enough to kick or impersonate them.
+* **Abuse limits:** join rate limit and active-session cap per visitor IP; sessions that never publish a camera are removed after 30 s; socket connections are capped per IP and each socket gets 40 events per 10 s before it is disconnected. Nginx sends CSP, nosniff, no-framing and referrer headers; Caddy adds HSTS.
 * **Scale:** SFU (not mesh), simulcast + dynacast + adaptive stream, remote videos subscribed only for rendered tiles, tile cap of 30 (others listed as “+N more”), room capacity limit.
 * **Not included in MVP:** MongoDB (optional in the diagram), Sentry, multiple rooms — see PRD roadmap.

@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { createServer } from "node:http";
+import proxyaddr from "proxy-addr";
+import { ipBucket } from "./services/secrets.js";
 import { config } from "./config.js";
 import { createRouter } from "./api/routes.js";
 import { attachRealtime } from "./realtime/socket.js";
@@ -27,7 +29,8 @@ export function createApp(store: SessionStore) {
   });
 
   const http = createServer(app);
-  const io = attachRealtime(http, svc, config.clientOrigins);
+  // Same visitor IP rule as Express's req.ip (honours TRUST_PROXY), for socket connection limits.
+  const io = attachRealtime(http, svc, config.clientOrigins, (req) => ipBucket(proxyaddr(req, app.get("trust proxy fn"))));
   svc.startSweeper();
   return { app, http, io, svc };
 }

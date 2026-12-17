@@ -26,11 +26,11 @@ export interface MediaToken { mock: boolean; token?: string; livekitUrl?: string
 export const api = {
   createSession: (b: { name: string; title: string; description: string }) =>
     req<MySession & { serverNow: number }>("/api/sessions", { method: "POST", body: JSON.stringify(b) }),
-  mediaToken: (id: string) => req<MediaToken>(`/api/sessions/${id}/media-token`, { method: "POST" }),
-  leave: (id: string) => req<{ ok: boolean }>(`/api/sessions/${id}/leave`, { method: "POST" }),
+  mediaToken: (s: MySession) => req<MediaToken>(`/api/sessions/${s.sessionId}/media-token`, { method: "POST", body: JSON.stringify({ key: s.key }) }),
+  leave: (s: MySession) => req<{ ok: boolean }>(`/api/sessions/${s.sessionId}/leave`, { method: "POST", body: JSON.stringify({ key: s.key }) }),
   /** Fire-and-forget leave for tab close. */
-  leaveBeacon: (id: string) => {
-    try { navigator.sendBeacon(`${API_BASE}/api/sessions/${id}/leave`, new Blob(["{}"], { type: "text/plain" })); } catch { /* ignore */ }
+  leaveBeacon: (s: MySession) => {
+    try { navigator.sendBeacon(`${API_BASE}/api/sessions/${s.sessionId}/leave`, new Blob([JSON.stringify({ key: s.key })], { type: "text/plain" })); } catch { /* ignore */ }
   },
   report: (id: string, reason?: string) =>
     req<{ ok: boolean }>(`/api/sessions/${id}/report`, { method: "POST", body: JSON.stringify({ reason }) }),
