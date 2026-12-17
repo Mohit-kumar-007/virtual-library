@@ -1,6 +1,6 @@
 import { ActiveCount } from "./ActiveCount";
 import { SessionTimer } from "./SessionTimer";
-import { IconClock, IconMoon, IconSun, IconTrophy, LogoMark } from "./Icons";
+import { IconClock, IconMoon, IconSun, IconTrophy } from "./Icons";
 
 interface Props {
   count: number; joined: boolean; timerText: string; leaderboardOpen: boolean; dark: boolean;
@@ -12,7 +12,7 @@ export function Header(p: Props) {
     <header className="sticky top-0 z-20 border-b border-line bg-bg/85 backdrop-blur">
       <div className="mx-auto flex max-w-[1800px] h-14 items-center gap-3 px-3 sm:gap-5 sm:px-5">
         <a href="/" className="flex items-center gap-2.5 rounded-md" aria-label="Virtual Library home">
-          <LogoMark />
+          <img src="/logo.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0" data-testid="site-logo" />
           <span className="hidden font-serif text-xl font-semibold tracking-tight sm:inline">Virtual Library</span>
         </a>
         <ActiveCount count={p.count} />

@@ -16,18 +16,6 @@ export const IconClose = () => <Svg><path d="M6 6l12 12M18 6 6 18" /></Svg>;
 export const IconCamera = () => <Svg><path d="M4 8h3l2-3h6l2 3h3v11H4V8Z" /><circle cx="12" cy="13" r="3.5" /></Svg>;
 export const IconFlag = () => <Svg size={12}><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></Svg>;
 
-/** Book-spine mark: three upright volumes, the last one leaning. */
-export function LogoMark({ size = 28 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <rect x="4" y="6" width="6" height="21" rx="1.2" fill="var(--c-brand)" />
-      <rect x="12" y="4" width="6" height="23" rx="1.2" fill="var(--c-brass)" />
-      <rect x="20.2" y="7.5" width="6" height="19.5" rx="1.2" transform="rotate(8 23 17)" fill="var(--c-brand)" opacity=".8" />
-      <rect x="2" y="27" width="28" height="2" rx="1" fill="var(--c-ink)" opacity=".7" />
-    </svg>
-  );
-}
-
 /** Empty-state illustration: a shelf with a few books and a reading lamp. */
 export function ShelfIllustration() {
   return (

@@ -3,13 +3,60 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Virtual Library — study silently alongside other people, live. No login." />
+    <meta name="description" content="Virtual Library is a free, silent virtual study room. Turn on your camera and study together online with students, live. No login, no mic, nothing recorded." />
+    <link rel="canonical" href="https://virtuallibrary.live/" />
     <meta name="theme-color" content="#1f4d3a" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect x=%224%22 y=%226%22 width=%226%22 height=%2221%22 rx=%221%22 fill=%22%231f4d3a%22/><rect x=%2212%22 y=%224%22 width=%226%22 height=%2223%22 rx=%221%22 fill=%22%23a9731f%22/><rect x=%2220%22 y=%227%22 width=%226%22 height=%2220%22 rx=%221%22 fill=%22%231f4d3a%22/></svg>" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" />
-    <title>Virtual Library — Study Together</title>
+    <title>Virtual Library — Free Silent Virtual Study Room</title>
+
+    <!-- Link previews (WhatsApp, Discord, X, LinkedIn) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Virtual Library" />
+    <meta property="og:url" content="https://virtuallibrary.live/" />
+    <meta property="og:title" content="Virtual Library — Free Silent Virtual Study Room" />
+    <meta property="og:description" content="Study together online, live. Turn on your camera and focus alongside other students. No login, no mic." />
+    <meta property="og:image" content="https://virtuallibrary.live/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Virtual Library logo: a student studying under a desk lamp, with the tagline 'A silent virtual study room'" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Virtual Library — Free Silent Virtual Study Room" />
+    <meta name="twitter:description" content="Study together online, live. No login, no mic." />
+    <meta name="twitter:image" content="https://virtuallibrary.live/og-image.png" />
+
+    <!-- Structured data (a JSON data block: not executed, so the CSP allows it) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "@id": "https://virtuallibrary.live/#app",
+          "name": "Virtual Library",
+          "url": "https://virtuallibrary.live/",
+          "description": "A free, silent virtual study room where students study together online on camera, live. No login, no microphone, nothing recorded.",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Any (web browser)",
+          "browserRequirements": "Requires a modern browser with camera access",
+          "image": "https://virtuallibrary.live/og-image.png",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "publisher": { "@id": "https://virtuallibrary.live/#org" }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://virtuallibrary.live/#org",
+          "name": "Virtual Library",
+          "url": "https://virtuallibrary.live/",
+          "logo": "https://virtuallibrary.live/logo.png"
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
     <div id="root"></div>
