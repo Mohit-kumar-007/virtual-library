@@ -4,6 +4,7 @@ import { JoinModal } from "./components/JoinModal";
 import { StudyGrid, visibleParticipants } from "./components/StudyGrid";
 import { Leaderboard } from "./components/Leaderboard";
 import { LegalModal } from "./components/LegalModal";
+import { HomeContent } from "./components/HomeContent";
 import { useRoom } from "./hooks/useRoom";
 import { useNow } from "./hooks/useNow";
 import { useRemoteTracks } from "./hooks/useMedia";
@@ -59,6 +60,7 @@ export default function App() {
         <main className="flex min-w-0 flex-1 flex-col">
           <StudyGrid participants={room.participants} me={room.me} myInfo={room.myName} localStream={room.localStream}
             mediaError={room.mediaError} now={now} serverOffset={room.serverOffset} tracks={tracks} onJoin={openJoin} onLeave={room.leave} />
+          {room.phase !== "joined" && <HomeContent onJoin={openJoin} />}
         </main>
         {leaderboard && <Leaderboard participants={room.participants} meId={meId} now={now} serverOffset={room.serverOffset} onClose={() => setLeaderboard(false)} />}
       </div>

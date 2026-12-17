@@ -1,5 +1,6 @@
 # Automatic HTTPS (Let's Encrypt). Used only with: docker compose --profile https up -d --build
 {$DOMAIN} {
   header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  encode zstd gzip
   reverse_proxy web:80
 }
